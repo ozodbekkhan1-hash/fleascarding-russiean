@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>So’z kartochkalari</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#f3f1ec;--sf:#fff;--tx:#1d1b18;--mu:#7a756c;--ln:#e4e0d8;--ac:hsl(var(--h,225) 90% 55%);--ok:#1f9d63;--no:#e0483c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--sf:#1f2127;--tx:#f1efe9;--mu:#9a968c;--ln:#2d3038;--ac:hsl(var(--h,225) 100% 74%);--ok:#3fcf8e;--no:#ff6b5e}}
+:root[data-theme="dark"]{--bg:#15161a;--sf:#1f2127;--tx:#f1efe9;--mu:#9a968c;--ln:#2d3038;--ac:hsl(var(--h,225) 100% 74%);--ok:#3fcf8e;--no:#ff6b5e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;margin:0}
+body{color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background-color:var(--bg);background-image:radial-gradient(circle at 12% -5%,hsl(var(--h,225) 90% 60%/.28),transparent 42%),radial-gradient(circle at 105% 105%,hsl(calc(var(--h,225) + 70) 90% 60%/.22),transparent 45%),radial-gradient(circle,hsl(var(--h,225) 40% 50%/.22) 1.2px,transparent 1.6px);background-size:auto,auto,22px 22px;background-attachment:fixed}
+#app{max-width:480px;margin:0 auto;min-height:100%;padding:16px;display:flex;flex-direction:column}
+h1{font-size:26px;margin:4px 0 2px;letter-spacing:-.5px}h2{font-size:20px;margin:0}
+.mu{color:var(--mu);font-size:14px}
+.row{display:flex;align-items:center;gap:10px}.sp{flex:1}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.btn{background:var(--ac);color:#fff;padding:13px 18px;border-radius:14px;font-weight:600;width:100%}
+.btn.g{background:var(--sf);color:var(--tx);border:1px solid var(--ln)}
+.ib{width:40px;height:40px;border-radius:12px;background:var(--sf);border:1px solid var(--ln);font-size:18px}
+.day{display:flex;align-items:center;gap:12px;background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:14px;margin-top:10px;text-align:left;width:100%}
+.day b{display:block}.bar{height:6px;background:var(--ln);border-radius:9px;overflow:hidden;margin-top:6px;display:flex}
+.bar i{display:block;height:100%}
+.del{color:var(--mu);padding:6px 10px;font-size:18px}
+.empty{margin:40px 0;text-align:center;color:var(--mu)}
+label{display:block;font-weight:600;margin:14px 0 6px;font-size:14px}
+input[type=text],input[type=number],textarea{width:100%;font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:12px}
+textarea{min-height:170px;resize:vertical}
+.pv{background:var(--sf);border:1px dashed var(--ln);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px}
+.pv div{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;margin:14px 0;min-height:340px}
+.card{position:absolute;width:100%;height:320px;max-height:60vh;background:var(--sf);border:1px solid var(--ln);border-radius:26px;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:32px;font-weight:700;user-select:none;-webkit-user-select:none;touch-action:none;cursor:grab;transition:transform .22s;box-shadow:0 14px 40px hsl(var(--h,225) 80% 50%/.22);word-break:break-word}
+.card.back{color:var(--ac)}
+.card.n{transform:scale(.94) translateY(14px);opacity:.6;pointer-events:none}
+.tag{position:absolute;top:18px;font-size:15px;font-weight:800;padding:4px 10px;border-radius:9px;border:2px solid;opacity:0}
+.tag.r{left:18px;color:var(--ok)}.tag.l{right:18px;color:var(--no)}
+.spk{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:46px;height:46px;border-radius:50%;background:var(--bg);border:1px solid var(--ln);font-size:20px}
+.hint{position:absolute;bottom:14px;font-size:13px;font-weight:400;color:var(--mu)}
+.acts{display:flex;gap:12px}
+.acts button{flex:1;padding:15px;border-radius:16px;font-weight:700;color:#fff}
+.stat{display:flex;gap:14px;font-weight:700;font-size:14px}
+.big{font-size:56px;font-weight:800;text-align:center;margin:30px 0 6px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:9}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TG=window.Telegram&&Telegram.WebApp;
+try{if(TG){TG.ready();TG.expand();TG.disableVerticalSwipes&&TG.disableVerticalSwipes()}}catch(e){}
+let CS=null;try{if(TG&&TG.CloudStorage&&TG.isVersionAtLeast('6.9'))CS=TG.CloudStorage}catch(e){}
+let S={days:[],swap:false,auto:true,theme:'',hue:225};
+try{const r=localStorage.getItem('fc1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const uid=()=>Math.random().toString(36).slice(2,9);
+function theme(){document.documentElement.style.setProperty('--h',S.hue||225);if(S.theme)document.documentElement.setAttribute('data-theme',S.theme);else document.documentElement.removeAttribute('data-theme')}
+theme();
+let view='home',cur=null,q=[],qi=0,flipped=false,addTxt='',addName='',addSize=20,fileNote='';
+
+/* ---------- Telegram bulut (CloudStorage) ---------- */
+let CL=false,last={},lc={},lastIdx='',lastMeta='',tm=0,fl=false,again=false,ST='';
+const CH=3000;
+const cb=(a,b)=>(e,v)=>e?b(e):a(v);
+const csSet=(k,v)=>new Promise((a,b)=>CS.setItem(k,v,cb(a,b)));
+const csGet=ks=>new Promise((a,b)=>CS.getItems(ks,cb(a,b)));
+const csDel=ks=>ks.length?new Promise((a,b)=>CS.removeItems(ks,cb(a,b))):Promise.resolve();
+const dstr=d=>JSON.stringify([d.name,d.cards.map(c=>[c.f,c.b,c.k])]);
+function chunks(s){const r=[];let i=0;while(i<s.length){let e=Math.min(i+CH,s.length);if(e<s.length){const c=s.charCodeAt(e-1);if(c>=0xD800&&c<=0xDBFF)e--}r.push(s.slice(i,e));i=e}return r}
+function setSt(t){ST=t;const e=document.getElementById('st');if(e)e.innerHTML=stats()}
+const save=()=>{try{localStorage.setItem('fc1',JSON.stringify(S))}catch(e){}clearTimeout(tm);tm=setTimeout(flush,1500)};
+async function flush(){
+  if(!CL)return;if(fl){again=true;return}fl=true;
+  try{
+    const cur2={};S.days.forEach(d=>cur2[d.id]=dstr(d));
+    for(const id in cur2){if(last[id]!==cur2[id]){const ch=chunks(cur2[id]);
+      for(let i=0;i<ch.length;i++)await csSet('d_'+id+'_'+i,ch[i]);
+      const x=[];for(let i=ch.length;i<(lc[id]||0);i++)x.push('d_'+id+'_'+i);await csDel(x);
+      last[id]=cur2[id];lc[id]=ch.length}}
+    for(const id in last){if(!(id in cur2)){const x=[];for(let i=0;i<(lc[id]||0);i++)x.push('d_'+id+'_'+i);await csDel(x);delete last[id];delete lc[id]}}
+    const idx=JSON.stringify(S.days.map(d=>[d.id,lc[d.id]]));if(idx!==lastIdx){await csSet('idx',idx);lastIdx=idx}
+    const m=JSON.stringify([S.swap,S.auto,S.theme,S.hue]);if(m!==lastMeta){await csSet('meta',m);lastMeta=m}
+    setSt('☁ Telegramda saqlandi · '+S.days.reduce((a,d)=>a+d.cards.length,0)+' ta so’z');
+  }catch(e){setSt('☁ Telegramga saqlanmadi (qurilmada saqlangan)')}
+  fl=false;if(again){again=false;flush()}
+}
+async function initCloud(){
+  if(!CS){setSt('Faqat shu qurilmada saqlanadi');return}
+  try{
+    const r=await csGet(['idx','meta']),idx=r.idx?JSON.parse(r.idx):[],dd=[];
+    for(let i=0;i<idx.length;i+=10){
+      const part=idx.slice(i,i+10),keys=[];part.forEach(([id,n])=>{for(let j=0;j<n;j++)keys.push('d_'+id+'_'+j)});
+      const v=keys.length?await csGet(keys):{};
+      part.forEach(([id,n])=>{let s='';for(let j=0;j<n;j++)s+=v['d_'+id+'_'+j]||'';try{const p=JSON.parse(s);dd.push({id,n,name:p[0],cards:p[1].map(a=>({id:uid(),f:a[0],b:a[1],k:a[2]}))})}catch(e){}})
+    }
+    const ids=new Set(dd.map(d=>d.id));
+    S.days=dd.map(d=>({id:d.id,name:d.name,cards:d.cards})).concat(S.days.filter(d=>!ids.has(d.id)));
+    dd.forEach(d=>{const x=S.days.find(y=>y.id===d.id);last[d.id]=dstr(x);lc[d.id]=d.n});
+    lastIdx=r.idx||'';
+    if(r.meta){try{const m=JSON.parse(r.meta);S.swap=m[0];S.auto=m[1];S.theme=m[2];S.hue=m[3]||S.hue;lastMeta=r.meta;theme()}catch(e){}}
+    CL=true;try{localStorage.setItem('fc1',JSON.stringify(S))}catch(e){}
+    if(view==='home')render();flush();
+  }catch(e){setSt('Telegram bulutiga ulanmadi, qurilmada saqlanadi')}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(tm);flush()}});
+
+/* ---------- parsing ---------- */
+const SEP=[/\t+/,/\s+[-–—]+\s+/,/\s*(?:→|=>|->|-->|⇒)\s*/,/\s*[=|;]\s*/,/\s*:\s+/,/\s*:\s*/,/\s*,\s+/,/\s+[-–—]\s*/,/\s*[-–—]\s+/];
+function parse(t){
+  const ok=[],bad=[];
+  t.split(/\r?\n/).forEach(raw=>{
+    let l=raw.replace(/^\s*(?:\d+[.)]|[•*·▪-]\s)\s*/,'').trim();
+    if(!l)return;
+    for(const re of SEP){const p=l.split(re).map(x=>x.trim()).filter(Boolean);if(p.length>=2){ok.push([p[0],p.slice(1).join(', ')]);return}}
+    bad.push(l);
+  });
+  return{ok,bad};
+}
+const stats=()=>{let t=0,k=0,u=0;S.days.forEach(d=>d.cards.forEach(c=>{t++;if(c.k===1)k++;else if(c.k===2)u++}));return t?`<span title="Jami so’z">📚 ${t}</span> &nbsp; <span title="Bilaman" style="color:var(--ok)">✓ ${k}</span> &nbsp; <span title="Bilmayman" style="color:var(--no)">✕ ${u}</span>`:'Hali so’z yo’q'};
+const CAP=20,norm=s=>String(s).normalize('NFKC').toLowerCase().replace(/[’ʻʼ‘`´]/g,"'").replace(/\s+/g,' ').trim();
+function tidy(){
+  const seen=new Set(),all=[];let dup=0;
+  S.days.forEach(d=>d.cards.forEach(c=>{const k=norm(c.f);if(!k||seen.has(k))dup++;else{seen.add(k);all.push(c)}}));
+  const old=S.days.slice();S.days=[];
+  for(let i=0;i*CAP<all.length;i++){const d=old[i]||{id:uid(),name:nextNum()+' day'};d.cards=all.slice(i*CAP,(i+1)*CAP);S.days.push(d)}
+  save();return dup;
+}
+const dupCount=()=>{const s=new Set();let n=0;S.days.forEach(d=>d.cards.forEach(c=>{const k=norm(c.f);if(!k||s.has(k))n++;else s.add(k)}));return n};
+const dnum=n=>{const x=/^\s*(\d+)\s*(?:day|kun)\s*$/i.exec(n);return x?+x[1]:0};
+const nextNum=()=>S.days.reduce((m,d)=>Math.max(m,dnum(d.name)),0)+1;
+function plan(pairs,name){
+  const seen=new Set();S.days.forEach(d=>d.cards.forEach(c=>seen.add(norm(c.f))));
+  const fresh=[],dup=[];
+  pairs.forEach(p=>{const k=norm(p[0]);if(seen.has(k))dup.push(p);else{seen.add(k);fresh.push(p)}});
+  const rest=fresh.slice(),fill=[];
+  for(const d of S.days){if(!rest.length)break;const room=CAP-d.cards.length;if(room>0)fill.push({d,t:rest.splice(0,room)})}
+  const nn=Math.ceil(rest.length/CAP);let n=nextNum();
+  const used=new Set(S.days.map(d=>dnum(d.name))),have=new Set(S.days.map(d=>norm(d.name)));
+  const auto=()=>{while(used.has(n))n++;used.add(n);return (n++)+' day'};
+  const uniq=b=>{let t=b,k=2;while(have.has(norm(t)))t=b+' ('+(k++)+')';have.add(norm(t));return t};
+  if(dnum(name))name='';
+  const names=Array.from({length:nn},(_,i)=>name?uniq(nn>1?name+' – '+(i+1):name):auto());
+  return{fresh,dup,fill,rest,nn,names};
+}
+function apply(pl){
+  pl.fill.forEach(x=>x.t.forEach(p=>x.d.cards.push({id:uid(),f:p[0],b:p[1],k:0})));
+  pl.names.forEach((nm,i)=>S.days.push({id:uid(),name:nm,cards:pl.rest.slice(i*CAP,(i+1)*CAP).map(p=>({id:uid(),f:p[0],b:p[1],k:0}))}));
+}
+
+/* ---------- ovoz ---------- */
+let AU={};
+function say(t){
+  const s=window.speechSynthesis;
+  if(!s||typeof SpeechSynthesisUtterance==='undefined'){fb(t);return}
+  try{s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;
+    const v=s.getVoices().filter(x=>x.lang.replace('_','-')==='en-US'),p=v.find(x=>/google us|samantha|aria|jenny|us english/i.test(x.name))||v[0];if(p)u.voice=p;
+    let ok=false;u.onstart=()=>{ok=true};u.onerror=()=>{if(!ok){ok=true;fb(t)}};
+    setTimeout(()=>{if(!ok){ok=true;try{s.cancel()}catch(e){}fb(t)}},1300);s.speak(u);
+  }catch(e){fb(t)}
+}
+async function fb(t){
+  const w=t.trim().toLowerCase();
+  if(!/^[a-z'-]+$/.test(w)){toast('Bu qurilmada gap ovozi yo’q');return}
+  try{let u=AU[w];
+    if(u===undefined){const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w)),j=await r.json();
+      const a=[].concat(...j.map(e=>e.phonetics||[])).map(p=>p.audio).filter(Boolean);u=a.find(x=>/-us\./.test(x))||a[0]||'';if(u.startsWith('//'))u='https:'+u;AU[w]=u}
+    if(!u){toast('Ovoz topilmadi');return}
+    new Audio(u).play().catch(()=>toast('Ovoz chiqmadi'));
+  }catch(e){toast('Ovoz yuklanmadi')}
+}
+try{speechSynthesis.getVoices()}catch(e){}
+
+/* ---------- ekranlar ---------- */
+function render(){const a=$('#app');({home,add,study,done,bk,cfg}[view]||home)(a)}
+function home(a){
+  a.innerHTML=`<div class="row"><div><h1>So’z kartochkalari</h1><div class="mu" id="st">${stats()}</div></div><div class="sp"></div>
+  <button class="ib" id="pl" title="Rang">🎨</button><button class="ib" id="th" title="Rejim">◐</button><button class="ib" id="gs" title="Sozlamalar">⚙</button></div>
+  ${S.days.length?'<button class="day" id="rn"><div class="sp"><b>🎲 Random</b><span class="mu">Barcha bo’limlardan tasodifiy '+CAP+' ta so’z</span></div><span>▶</span></button>':''}
+  <div id="list">${S.days.length?S.days.map(d=>{const k=d.cards.filter(c=>c.k===1).length,u=d.cards.filter(c=>c.k===2).length,t=d.cards.length;
+  return `<div class="row"><button class="day" data-id="${d.id}"><div class="sp"><b>${esc(d.name)}</b><span class="mu">${t} ta so’z · ${k} bilaman · ${u} bilmayman</span>
+  <div class="bar"><i style="width:${k/t*100}%;background:var(--ok)"></i><i style="width:${u/t*100}%;background:var(--no)"></i></div></div><span>▶</span></button></div>`}).join(''):`<div class="empty">Hali so’z yo’q.<br>“So’z qo’shish”ni bosing yoki namunani yuklang.</div>`}</div>
+  <div class="sp"></div>
+  <label class="row" style="font-weight:400"><input type="checkbox" id="sw" ${S.swap?'checked':''}> Teskari: avval tarjima chiqsin</label>
+  <label class="row" style="font-weight:400"><input type="checkbox" id="au" ${S.auto?'checked':''}> Inglizcha so’z avtomatik o’qilsin (US)</label>
+  <button class="btn" id="ad" style="margin-top:8px">+ So’z qo’shish</button>
+  ${S.days.length?'':'<button class="btn g" id="dm" style="margin-top:8px">Namuna</button>'}`;
+  a.querySelectorAll('.day').forEach(b=>b.onclick=()=>start(b.dataset.id));
+  $('#ad').onclick=()=>{view='add';render()};
+  $('#gs').onclick=()=>{view='cfg';render()};
+  const rn=$('#rn');if(rn)rn.onclick=()=>start('rnd');
+  $('#th').onclick=()=>{S.theme=S.theme===''?'dark':S.theme==='dark'?'light':'';theme();save()};
+  $('#pl').onclick=()=>{const H=[225,155,280,20,340];S.hue=H[(H.indexOf(S.hue||225)+1)%H.length];theme();save()};
+  $('#sw').onchange=e=>{S.swap=e.target.checked;save()};
+  $('#au').onchange=e=>{S.auto=e.target.checked;save()};
+  const dm=$('#dm');if(dm)dm.onclick=()=>{apply(plan(parse("apple - olma\nbook - kitob\nwater - suv\nhouse - uy\nfriend - do’st\nbread - non\nschool - maktab\ncar - mashina").ok,'Namuna'));save();render()};
+}
+function bk(a){
+  a.innerHTML=`<div class="row"><button class="ib" id="bk">←</button><h2>Zaxira nusxa</h2></div>
+  <p class="mu">So’zlaringiz Telegram bulutida ham saqlanadi. Qo’shimcha xavfsizlik uchun pastdagi matnni nusxalab “Saved Messages”ga yuboring. Tiklash uchun matnni shu maydonga qo’yib “Matndan tiklash”ni bosing.</p>
+  <textarea id="bt" style="min-height:240px">${esc(JSON.stringify(S))}</textarea>
+  <button class="btn" id="cp" style="margin-top:10px">Nusxa olish</button><button class="btn g" id="ld" style="margin-top:8px">Matndan tiklash</button>`;
+  $('#bk').onclick=()=>{view='home';render()};
+  $('#cp').onclick=async()=>{const t=$('#bt');try{await navigator.clipboard.writeText(t.value);toast('Nusxa olindi')}catch(e){t.select();document.execCommand('copy');toast('Nusxa olindi')}};
+  $('#ld').onclick=()=>{try{const o=JSON.parse($('#bt').value);if(!o.days)throw 0;const have=new Set(S.days.map(d=>d.id));let n=0;o.days.forEach(d=>{if(!have.has(d.id)){S.days.push(d);n++}});save();view='home';render();toast(n+' ta kun tiklandi')}catch(x){toast('Matn noto’g’ri')}};
+}
+function add(a){
+  a.innerHTML=`<div class="row"><button class="ib" id="bk">←</button><h2>So’z qo’shish</h2></div>
+  <label>Bo’lim nomi (ixtiyoriy). Bo’sh qolsa avtomatik: 1 day, 2 day, 3 day…</label><input type="text" id="nm" placeholder="masalan: Fe’llar" value="${esc(addName)}">
+  <label>Matn: har qatorda bitta juftlik</label>
+  <textarea id="tx" placeholder="apple - olma&#10;book - kitob&#10;water = suv&#10;house → uy">${esc(addTxt)}</textarea>
+  <div class="row" style="margin-top:8px"><button class="btn g" id="fl" style="width:auto;padding:10px 14px">.txt fayl tanlash</button><span class="mu" id="fn">${esc(fileNote)}</span></div>
+  <input type="file" id="fi" accept=".txt,text/plain" hidden>
+  <div class="pv" id="pv"></div><div class="sp"></div>
+  <button class="btn" id="sv" style="margin-top:12px">Saqlash</button>`;
+  const pv=()=>{addTxt=$('#tx').value;addName=$('#nm').value;const r=parse(addTxt);
+    if(!addTxt.trim()){$('#pv').innerHTML='<span class="mu">Ajratish: <b>-</b> &nbsp;<b>=</b> &nbsp;<b>→</b> &nbsp;<b>:</b> &nbsp;<b>Tab</b> &nbsp;<b>|</b> belgilari ishlaydi. Har bo’limga '+CAP+' tadan joylanadi, oldin qo’shilgan so’zlar o’tkazib yuboriladi.</span>';return}
+    const p=plan(r.ok,addName.trim());
+    let h=`<b>${p.fresh.length} ta yangi so’z</b>`+(p.dup.length?` · <span style="color:var(--no)">${p.dup.length} ta takror (qo’shilmaydi)</span>`:'');
+    p.fill.forEach(x=>h+=`<div><span>${esc(x.d.name)} bo’limiga</span><span class="mu">+${x.t.length} ta (${x.d.cards.length} → ${x.d.cards.length+x.t.length}/${CAP})</span></div>`);
+    p.names.forEach((nm,i)=>h+=`<div><span>Yangi bo’lim: ${esc(nm)}</span><span class="mu">${Math.min(CAP,p.rest.length-i*CAP)} ta so’z</span></div>`);
+    if(p.dup.length)h+=`<div class="mu">Takror: ${esc(p.dup.slice(0,4).map(x=>x[0]).join(', '))}${p.dup.length>4?'…':''}</div>`;
+    if(r.bad.length)h+=`<div class="mu" style="color:var(--no)">${r.bad.length} qator tushunilmadi: ${esc(r.bad.slice(0,2).join(' | '))}</div>`;
+    $('#pv').innerHTML=h};
+  $('#tx').oninput=$('#nm').oninput=pv;pv();
+  $('#bk').onclick=()=>{view='home';render()};
+  $('#fl').onclick=()=>$('#fi').click();
+  $('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{addTxt=($('#tx').value?$('#tx').value+'\n':'')+rd.result;fileNote=f.name;$('#tx').value=addTxt;$('#fn').textContent=f.name;pv()};rd.readAsText(f,'utf-8')};
+  $('#sv').onclick=()=>{const r=parse($('#tx').value);if(!r.ok.length){toast('Juftlik topilmadi. Har qatorda “so’z - tarjima” yozing.');return}
+    const p=plan(r.ok,$('#nm').value.trim());if(!p.fresh.length){toast('Hammasi oldin qo’shilgan — yangi so’z yo’q');return}
+    apply(p);save();addTxt=addName='';fileNote='';view='home';render();toast(p.fresh.length+' ta so’z qo’shildi'+(p.dup.length?', '+p.dup.length+' ta takror o’tkazildi':''))};
+}
+function cfg(a){
+  a.innerHTML=`<div class="row"><button class="ib" id="bk">←</button><h2>Bo’limlar sozlamasi</h2></div>
+  <p class="mu">Nomini yozib o’zgartiring, ▲ ▼ bilan ketma-ketligini almashtiring, ✕ bilan o’chiring (o’chirish uchun ikki marta bosing).</p>
+  <div>${S.days.map((d,i)=>`<div class="row" style="margin-top:8px"><input type="text" style="flex:1;min-width:0" data-n="${i}" value="${esc(d.name)}"><button class="ib" data-u="${i}" ${i?'':'disabled'}>▲</button><button class="ib" data-d="${i}" ${i<S.days.length-1?'':'disabled'}>▼</button><button class="ib" data-x="${i}" title="O’chirish" style="color:var(--no)">✕</button></div>`).join('')||'<div class="empty">Hali bo’lim yo’q</div>'}</div>
+  <button class="btn g" id="td" style="margin-top:16px">🧹 Takrorlarni tozalash va 20 tadan tartiblash</button>
+  <button class="btn g" id="bu" style="margin-top:16px">Zaxira nusxa</button>`;
+  $('#bk').onclick=()=>{view='home';render()};
+  $('#td').onclick=e=>{const b=e.currentTarget;if(b.dataset.arm){const n=tidy();render();toast(n+' ta takror o’chirildi, bo’limlar 20 tadan tartiblandi')}else{b.dataset.arm=1;b.textContent=dupCount()+' ta takror topildi. Tozalash uchun yana bosing';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent='🧹 Takrorlarni tozalash va 20 tadan tartiblash'}},4000)}};
+  a.querySelectorAll('[data-n]').forEach(i=>{i.onchange=()=>{const k=+i.dataset.n,d=S.days[k],v=i.value.trim();if(!v||S.days.some((x,j)=>j!==k&&norm(x.name)===norm(v))){toast(v?'Bu nom band — boshqa nom yozing':'Nom bo’sh bo’lmasin');i.value=d.name;return}d.name=v;i.value=v;save()}});
+  a.querySelectorAll('[data-u],[data-d]').forEach(b=>b.onclick=()=>{const up=b.dataset.u!==undefined,i=+(up?b.dataset.u:b.dataset.d),j=up?i-1:i+1;[S.days[i],S.days[j]]=[S.days[j],S.days[i]];save();render()});
+  a.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{if(b.dataset.arm){S.days.splice(+b.dataset.x,1);save();render();toast('Bo’lim o’chirildi')}else{b.dataset.arm=1;b.textContent='Ha?';b.style.fontSize='13px';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent='✕';b.style.fontSize=''}},2500)}});
+  $('#bu').onclick=()=>{view='bk';render()};
+}
+function start(id,onlyNo){
+  if(id==='rnd'){
+    if(onlyNo&&cur&&cur.id==='rnd')q=cur.cards.filter(c=>c.k===2);
+    else{const all=[].concat(...S.days.map(d=>d.cards));
+      for(let i=all.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[all[i],all[j]]=[all[j],all[i]]}
+      cur={id:'rnd',name:'🎲 Random',cards:all.slice(0,CAP)};q=cur.cards}
+    if(!q.length){toast('Takrorlash uchun so’z yo’q');return}
+    qi=0;flipped=false;view='study';render();return;
+  }
+  cur=S.days.find(d=>d.id===id);if(!cur)return;
+  q=cur.cards.filter(c=>onlyNo?c.k===2:true);
+  if(!q.length){toast('Takrorlash uchun karta yo’q');return}
+  qi=0;flipped=false;view='study';render();
+}
+function study(a){
+  const c=q[qi];if(!c){view='done';render();return}
+  const nx=q[qi+1],fr=x=>S.swap?x.b:x.f,bkk=x=>S.swap?x.f:x.b;
+  const kn=q.slice(0,qi).filter(x=>x.k===1).length,un=qi-kn;
+  a.innerHTML=`<div class="row"><button class="ib" id="bk">←</button><b>${esc(cur.name)}</b><div class="sp"></div><span class="mu">${qi+1}/${q.length}</span></div>
+  <div class="bar" style="margin-top:12px"><i style="width:${qi/q.length*100}%;background:var(--ac)"></i></div>
+  <div class="stat" style="margin-top:10px"><span style="color:var(--no)">✕ ${un}</span><div class="sp"></div><span style="color:var(--ok)">${kn} ✓</span></div>
+  <div class="stage">${nx?`<div class="card n">${esc(fr(nx))}</div>`:''}
+  <div class="card" id="cd"><span class="tag r">BILAMAN</span><span class="tag l">BILMAYMAN</span><button class="spk" id="sp" title="Ovoz">🔊</button><span id="tt">${esc(fr(c))}</span><span class="hint">bosing: tarjima · o’ngga/chapga suring</span></div></div>
+  <div class="acts"><button style="background:var(--no)" id="n1">✕ Bilmayman</button><button style="background:var(--ok)" id="y1">Bilaman ✓</button></div>`;
+  flipped=false;
+  $('#bk').onclick=()=>{view='home';render()};
+  $('#n1').onclick=()=>ans(2);$('#y1').onclick=()=>ans(1);
+  const el=$('#cd'),tr=el.querySelector('.tag.r'),tl=el.querySelector('.tag.l');let sx=0,dx=0,dr=false,mv=false;
+  el.onpointerdown=e=>{dr=true;mv=false;sx=e.clientX;dx=0;el.setPointerCapture(e.pointerId);el.style.transition='none'};
+  el.onpointermove=e=>{if(!dr)return;dx=e.clientX-sx;if(Math.abs(dx)>8)mv=true;el.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;tr.style.opacity=Math.max(0,dx/110);tl.style.opacity=Math.max(0,-dx/110)};
+  el.onpointerup=()=>{if(!dr)return;dr=false;el.style.transition='';
+    if(dx>110)ans(1);else if(dx<-110)ans(2);else{el.style.transform='';tr.style.opacity=tl.style.opacity=0;if(!mv)flip()}};
+  function flip(){flipped=!flipped;el.classList.toggle('back',flipped);$('#tt').textContent=flipped?bkk(c):fr(c);if(S.auto&&S.swap&&flipped)say(c.f)}
+  el._flip=flip;
+  const sp=$('#sp');sp.onpointerdown=e=>e.stopPropagation();sp.onclick=e=>{e.stopPropagation();say(c.f)};
+  if(S.auto&&!S.swap)say(c.f);
+}
+let busy=false;
+function ans(k){
+  if(busy||view!=='study')return;const c=q[qi],el=$('#cd');if(!c||!el)return;busy=true;
+  try{TG.HapticFeedback.impactOccurred('light')}catch(e){}
+  el.style.transition='transform .22s,opacity .22s';el.style.transform=`translateX(${k===1?520:-520}px) rotate(${k===1?25:-25}deg)`;el.style.opacity=0;
+  setTimeout(()=>{c.k=k;save();qi++;busy=false;render()},200);
+}
+function done(a){
+  const k=q.filter(c=>c.k===1).length,u=q.length-k;
+  a.innerHTML=`<div class="row"><button class="ib" id="bk">←</button><h2>${esc(cur.name)}</h2></div>
+  <div class="big">${k}/${q.length}</div><div class="mu" style="text-align:center">${u?`${u} ta so’zni hali bilmaysiz`:'Barchasini bildingiz!'}</div><div class="sp"></div>
+  ${u?'<button class="btn" id="rp">Bilmaganlarni takrorlash</button>':''}
+  <button class="btn g" id="ra" style="margin-top:8px">${cur.id==='rnd'?'Yangi random to’plam':'Qaytadan boshlash'}</button>
+  <button class="btn g" id="hm" style="margin-top:8px">Bosh sahifa</button>`;
+  $('#bk').onclick=$('#hm').onclick=()=>{view='home';render()};
+  $('#ra').onclick=()=>{if(cur.id==='rnd'){start('rnd');return}cur.cards.forEach(c=>c.k=0);save();start(cur.id)};
+  const rp=$('#rp');if(rp)rp.onclick=()=>start(cur.id,true);
+}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+document.addEventListener('keydown',e=>{if(view!=='study')return;if(e.key==='ArrowRight')ans(1);else if(e.key==='ArrowLeft')ans(2);else if(e.key===' '&&document.activeElement.tagName==='BODY'){e.preventDefault();const c=$('#cd');c&&c._flip&&c._flip()}});
+render();
+initCloud();
+</script>
+</body>
+</html>
