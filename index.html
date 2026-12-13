@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<title>So’z kartochkalari</title>
+<title>Rus so’zlari</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -54,7 +54,7 @@ const TG=window.Telegram&&Telegram.WebApp;
 try{if(TG){TG.ready();TG.expand();TG.disableVerticalSwipes&&TG.disableVerticalSwipes()}}catch(e){}
 let CS=null;try{if(TG&&TG.CloudStorage&&TG.isVersionAtLeast('6.9'))CS=TG.CloudStorage}catch(e){}
 let S={days:[],swap:false,auto:true,theme:'',hue:225};
-try{const r=localStorage.getItem('fc1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+try{const r=localStorage.getItem('fc_ru');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 const uid=()=>Math.random().toString(36).slice(2,9);
 function theme(){document.documentElement.style.setProperty('--h',S.hue||225);if(S.theme)document.documentElement.setAttribute('data-theme',S.theme);else document.documentElement.removeAttribute('data-theme')}
 theme();
@@ -70,7 +70,7 @@ const csDel=ks=>ks.length?new Promise((a,b)=>CS.removeItems(ks,cb(a,b))):Promise
 const dstr=d=>JSON.stringify([d.name,d.cards.map(c=>[c.f,c.b,c.k])]);
 function chunks(s){const r=[];let i=0;while(i<s.length){let e=Math.min(i+CH,s.length);if(e<s.length){const c=s.charCodeAt(e-1);if(c>=0xD800&&c<=0xDBFF)e--}r.push(s.slice(i,e));i=e}return r}
 function setSt(t){ST=t;const e=document.getElementById('st');if(e)e.innerHTML=stats()}
-const save=()=>{try{localStorage.setItem('fc1',JSON.stringify(S))}catch(e){}clearTimeout(tm);tm=setTimeout(flush,1500)};
+const save=()=>{try{localStorage.setItem('fc_ru',JSON.stringify(S))}catch(e){}clearTimeout(tm);tm=setTimeout(flush,1500)};
 async function flush(){
   if(!CL)return;if(fl){again=true;return}fl=true;
   try{
@@ -100,7 +100,7 @@ async function initCloud(){
     dd.forEach(d=>{const x=S.days.find(y=>y.id===d.id);last[d.id]=dstr(x);lc[d.id]=d.n});
     lastIdx=r.idx||'';
     if(r.meta){try{const m=JSON.parse(r.meta);S.swap=m[0];S.auto=m[1];S.theme=m[2];S.hue=m[3]||S.hue;lastMeta=r.meta;theme()}catch(e){}}
-    CL=true;try{localStorage.setItem('fc1',JSON.stringify(S))}catch(e){}
+    CL=true;try{localStorage.setItem('fc_ru',JSON.stringify(S))}catch(e){}
     if(view==='home')render();flush();
   }catch(e){setSt('Telegram bulutiga ulanmadi, qurilmada saqlanadi')}
 }
@@ -150,32 +150,34 @@ function apply(pl){
 }
 
 /* ---------- ovoz ---------- */
-let AU={};
+const TTS_LANG='ru-RU',TTS_SHORT='ru';
+let VOICES=[];
+function loadVoices(){try{VOICES=speechSynthesis.getVoices()||[]}catch(e){}}
+loadVoices();try{speechSynthesis.addEventListener('voiceschanged',loadVoices)}catch(e){}
 function say(t){
+  t=String(t).replace(/\(.*?\)/g,'').replace(/\s+/g,' ').trim();
+  if(!t)return;
   const s=window.speechSynthesis;
   if(!s||typeof SpeechSynthesisUtterance==='undefined'){fb(t);return}
-  try{s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;
-    const v=s.getVoices().filter(x=>x.lang.replace('_','-')==='en-US'),p=v.find(x=>/google us|samantha|aria|jenny|us english/i.test(x.name))||v[0];if(p)u.voice=p;
+  try{
+    s.cancel();
+    const u=new SpeechSynthesisUtterance(t);u.lang=TTS_LANG;u.rate=.9;
+    const v=(VOICES.length?VOICES:s.getVoices()).filter(x=>x.lang.replace('_','-').toLowerCase().startsWith(TTS_SHORT));
+    const p=v.find(x=>/milena|google|yandex|svetlana|microsoft/i.test(x.name))||v[0];
+    if(p)u.voice=p;
     let ok=false;u.onstart=()=>{ok=true};u.onerror=()=>{if(!ok){ok=true;fb(t)}};
-    setTimeout(()=>{if(!ok){ok=true;try{s.cancel()}catch(e){}fb(t)}},1300);s.speak(u);
+    setTimeout(()=>{if(!ok){ok=true;try{s.cancel()}catch(e){}fb(t)}},1500);
+    s.speak(u);
   }catch(e){fb(t)}
 }
-async function fb(t){
-  const w=t.trim().toLowerCase();
-  if(!/^[a-z'-]+$/.test(w)){toast('Bu qurilmada gap ovozi yo’q');return}
-  try{let u=AU[w];
-    if(u===undefined){const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w)),j=await r.json();
-      const a=[].concat(...j.map(e=>e.phonetics||[])).map(p=>p.audio).filter(Boolean);u=a.find(x=>/-us\./.test(x))||a[0]||'';if(u.startsWith('//'))u='https:'+u;AU[w]=u}
-    if(!u){toast('Ovoz topilmadi');return}
-    new Audio(u).play().catch(()=>toast('Ovoz chiqmadi'));
-  }catch(e){toast('Ovoz yuklanmadi')}
+function fb(t){
+  try{new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+TTS_SHORT+'&q='+encodeURIComponent(t.slice(0,190))).play().catch(()=>toast('Ovoz chiqmadi. Telefonda rus tili ovozini o’rnating'))}catch(e){toast('Ovoz chiqmadi')}
 }
-try{speechSynthesis.getVoices()}catch(e){}
 
 /* ---------- ekranlar ---------- */
 function render(){const a=$('#app');({home,add,study,done,bk,cfg}[view]||home)(a)}
 function home(a){
-  a.innerHTML=`<div class="row"><div><h1>So’z kartochkalari</h1><div class="mu" id="st">${stats()}</div></div><div class="sp"></div>
+  a.innerHTML=`<div class="row"><div><h1>Rus so’zlari</h1><div class="mu" id="st">${stats()}</div></div><div class="sp"></div>
   <button class="ib" id="pl" title="Rang">🎨</button><button class="ib" id="th" title="Rejim">◐</button><button class="ib" id="gs" title="Sozlamalar">⚙</button></div>
   ${S.days.length?'<button class="day" id="rn"><div class="sp"><b>🎲 Random</b><span class="mu">Barcha bo’limlardan tasodifiy '+CAP+' ta so’z</span></div><span>▶</span></button>':''}
   <div id="list">${S.days.length?S.days.map(d=>{const k=d.cards.filter(c=>c.k===1).length,u=d.cards.filter(c=>c.k===2).length,t=d.cards.length;
@@ -183,7 +185,7 @@ function home(a){
   <div class="bar"><i style="width:${k/t*100}%;background:var(--ok)"></i><i style="width:${u/t*100}%;background:var(--no)"></i></div></div><span>▶</span></button></div>`}).join(''):`<div class="empty">Hali so’z yo’q.<br>“So’z qo’shish”ni bosing yoki namunani yuklang.</div>`}</div>
   <div class="sp"></div>
   <label class="row" style="font-weight:400"><input type="checkbox" id="sw" ${S.swap?'checked':''}> Teskari: avval tarjima chiqsin</label>
-  <label class="row" style="font-weight:400"><input type="checkbox" id="au" ${S.auto?'checked':''}> Inglizcha so’z avtomatik o’qilsin (US)</label>
+  <label class="row" style="font-weight:400"><input type="checkbox" id="au" ${S.auto?'checked':''}> Ruscha so’z avtomatik o’qilsin</label>
   <button class="btn" id="ad" style="margin-top:8px">+ So’z qo’shish</button>
   ${S.days.length?'':'<button class="btn g" id="dm" style="margin-top:8px">Namuna</button>'}`;
   a.querySelectorAll('.day').forEach(b=>b.onclick=()=>start(b.dataset.id));
